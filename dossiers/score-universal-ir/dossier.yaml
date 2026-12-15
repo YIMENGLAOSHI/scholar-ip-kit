@@ -1,0 +1,394 @@
+schema_version: "1.0"
+repo: "https://github.com/yimeng2026/score-universal-ir"
+repo_name: "score-universal-ir"
+generated_at: "2026-12-15"
+research_question: >-
+  一个「规则即数据」的通用乐谱 IR，加上原生确定性 MIDI/版面导出与哈希复现胶囊，
+  能否为符号音乐生成与评测提供可复现、可审计的底层基座，并形成可发表的系统/资源贡献？
+verdict: "paper"
+verdict_rationale: >-
+  贡献是系统集成与方法学：跨记谱法的规则驱动无损 IR、零依赖原生 SMF Type-1 导出、
+  字节级确定性渲染与复现胶囊，组合起来可支撑 ISMIR/JOSS 级别的系统或资源论文；
+  但专利先验艺术密集且落在通用流水线，不建议作为专利候选。
+
+claims:
+  - id: "C1"
+    statement: >-
+      对已提供规则的记谱系统，ScoreIR 支持从源文本编译为统一 IR 并还原，
+      往返测试覆盖多种记谱法，且转换规则以 JSON 数据声明而非硬编码在引擎中。
+    evidence:
+      - "S13"
+      - "S1"
+      - "S2"
+    boundary:
+      - "只覆盖仓库实际提供规则并纳入测试的记谱系统，不声称「任意乐谱」。"
+      - "无损性以测试语料与规范化后的比较为准，不等于对所有历史版本/排版细节无损。"
+      - "规则即数据不等于规则自动正确；规则本身仍可能漏判。"
+
+  - id: "C2"
+    statement: >-
+      原生 SMF Type-1 导出是确定性的：同一 IRBundle 在同一版本下产生恒定字节串，
+      不依赖 MuseScore 等外部刻谱程序。
+    evidence:
+      - "S13"
+      - "S3"
+      - "S12"
+    boundary:
+      - "确定性只说明同输入同输出，不说明音乐质量、演奏效果或第三方播放器行为一致。"
+      - "跨操作系统/Python 版本的字节一致性需要独立复现，当前主要是仓库自测。"
+      - "MIDI 只是控制消息，不包含音频渲染与音色实现。"
+
+  - id: "C3"
+    statement: >-
+      MusicXML/MEI/ABC 等标准解决了记谱编码与交换，但未同时提供单一可执行 IR、
+      规则驱动双向编解码、确定性原生渲染与哈希验证的复现胶囊；本仓的差异在集成与可审计性。
+    evidence:
+      - "S1"
+      - "S2"
+      - "S9"
+      - "S10"
+      - "S12"
+    boundary:
+      - "差异是工程集成与证据链，不是发明了一种新的记谱标准。"
+      - "未做与 MusicXML/MEI 转换器的系统互操作基准，不能声称兼容性更好。"
+      - "未做用户研究，不能声称更易用或排版更美。"
+
+prior_art:
+  literature:
+    - "S1"
+    - "S2"
+    - "S3"
+    - "S4"
+    - "S5"
+    - "S6"
+    - "S7"
+    - "S8"
+    - "S9"
+    - "S10"
+    - "S11"
+    - "S12"
+  patents:
+    - "P1"
+    - "P2"
+    - "P3"
+    - "P4"
+
+novelty:
+  summary: >-
+    已有工作分别覆盖记谱标准（MusicXML/MEI）、符号音乐语料（PDMX/MAESTRO）、
+    生成模型（Music Transformer/MusicBERT）与评测指标（Fréchet Music Distance）；
+    本仓把「规则驱动无损编解码 + 原生确定性 SMF + 统一渲染 + 复现胶囊」放进同一条可执行流水线，
+    并以跨文化记谱规则作为规则数据，属于系统集成层面的中等新颖性。
+  novelty_level: "moderate"
+  closest_prior_art:
+    - "S1"
+    - "S2"
+    - "S9"
+    - "S10"
+    - "S12"
+  differentiators:
+    - "规则以 JSON 数据接入，新增记谱法不需要改引擎代码。"
+    - "原生零依赖 SMF Type-1 导出，同一 IRBundle 输出恒定字节串。"
+    - "复现胶囊把生成命令、判据锚点与产物 SHA-256 封在一起，可跨机器 replay。"
+    - "同一判定器同时服务普通用户（离线确定性）与增强用户（模型提案）。"
+
+evidence_plan:
+  preregistered_criteria:
+    - "语料：≥100 份乐谱，覆盖 ≥5 种记谱系统（至少含简谱、工尺、Sargam、五线谱钢琴、合奏总分谱）。"
+    - "往返：规范化后逐事件比较，支持系统必须 100% 一致；任何不一致都登记为已知损失并计入分母。"
+    - "确定性：同一输入在 Linux/macOS、Python 3.10/3.12 下生成相同 SHA-256 的 MIDI/SVG/PDF。"
+    - "互操作：导出的 SMF 能被至少一个独立 MIDI 解析器读取，note-on/off 计数与 IR 事件计数一致。"
+    - "复现：capsule verify 逐文件 SHA-256 通过；replay 在第二台机器上哈希一致。"
+  controls:
+    - "阳性对照：已知可往返的短曲必须通过；人为改一个音符必须被往返比较抓到。"
+    - "阴性对照：把规则文件删除/改错，往返必须失败而不是静默通过。"
+    - "外部基线：用 MuseScore/LilyPond 做同曲转换，记录其失败模式，但不把其输出当作真值。"
+    - "消融：关闭宏展开或骨架填充，比较产物哈希与事件数，确认差异来源。"
+  null_models:
+    - "恒等变换：输入原样输出，往返必然通过但没有任何 IR 语义，用于校准测试是否过弱。"
+    - "随机 token 洗牌：应导致乐理/结构判据大量失败。"
+    - "常量输出：所有输入渲染同一页图，检查审计器是否能抓到。"
+  failure_conditions:
+    - "任一「支持」记谱系统在语料上出现不可解释的往返损失，即降级该系统或撤回「无损」措辞。"
+    - "同一版本同一输入产生不同 SHA-256，且无法归因于平台字体/库版本。"
+    - "独立 MIDI 解析器拒绝输出，或事件计数不一致。"
+    - "capsule replay 需要人工补步骤，或哈希不一致。"
+    - "与 MusicXML/MEI 的互操作基准显示本仓在标准覆盖上明显更窄，却仍宣称通用。"
+
+patent_landscape:
+  search_queries:
+    - id: "Q1"
+      database: "PatentGuru（Google Patents 索引）"
+      query: '"music notation" conversion'
+      executed_at: "2026-12-15"
+      notes: "9 条结果；含 BandLab 的云端音乐制作申请。"
+    - id: "Q2"
+      database: "PatentGuru（Google Patents 索引）"
+      query: '"optical music recognition"'
+      executed_at: "2026-12-15"
+      notes: "12 条结果；含乐谱驱动的音频/视频编辑与乐谱识别反馈。"
+  patents:
+    - id: "P1"
+      publication_number: "US20250191558A1"
+      title: "Digital music composition, performance and production studio system network and methods"
+      assignee: "BandLab Singapore Pte. Ltd."
+      publication_date: "2025-06-12"
+      status: "申请中（A1 公开；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US20250191558A1"
+      query_ref: "Q1"
+      notes: "云端 DAW/AI 辅助作曲与权利管理，未限定具体乐谱 IR。"
+    - id: "P2"
+      publication_number: "US12387700B2"
+      title: "Systems and methods for score and screenplay based audio and video editing"
+      assignee: "William Frederick Moyer"
+      publication_date: "2025-08-12"
+      status: "授权（PatentGuru 标注 Patent；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US12387700B2"
+      query_ref: "Q2"
+      notes: "以乐谱为索引做音视频剪辑，涉及乐谱结构解析。"
+    - id: "P3"
+      publication_number: "US20220415289A1"
+      title: "Mobile App riteTune to provide music instrument players instant feedback on note pitch and rhythms accuracy based on sheet music"
+      assignee: "Steve Cheng"
+      publication_date: "2022-12-29"
+      status: "申请中（A1 公开；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US20220415289A1"
+      query_ref: "Q2"
+      notes: "乐谱图像/音频转标准数字音乐表示并比较。"
+    - id: "P4"
+      publication_number: "US20210383781A1"
+      title: "Systems and methods for score and screenplay based audio and video editing"
+      assignee: "William Frederick Moyer"
+      publication_date: "2021-12-09"
+      status: "申请中（A1 公开；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US20210383781A1"
+      query_ref: "Q2"
+      notes: "P2 的同族早期公开。"
+  summary: >-
+    乐谱表示与转换的专利主要围绕记谱/乐谱驱动的编辑、识别与教学反馈，未见直接覆盖
+    「规则即数据的跨记谱法 IR + 确定性 SMF + 哈希复现胶囊」组合的公开号。
+    但通用「格式转换/渲染流水线」先验艺术密集，专利候选价值低；不建议申请。
+
+license_fTO:
+  license: "MIT"
+  fto_risk: "medium"
+  notes:
+    - "MusicXML 4.0 为 W3C 社区组规范；MEI Guidelines 与 SMuFL 规范需分别核对其许可与字体授权。"
+    - "MIDI 规范与 SMF 实现涉及 MIDI.org 的规范许可；再分发规范文本前需核对。"
+    - "专利 landscape 中有乐谱驱动编辑/识别专利；若商业化转换服务，需做专业 FTO。"
+  disclaimer: >-
+    本文件不构成法律意见，不判断可专利性或侵权；许可与 FTO 结论需专业机构复核。
+
+publication_path:
+  targets:
+    - "ISMIR（系统/资源 track）：需要完成跨记谱法语料与独立复现实验。"
+    - "Journal of Open Source Software（JOSS）：作为工具论文的备选，需补齐评审用文档与测试。"
+  preprint: "arXiv（cs.SD / cs.SE）"
+  artifacts:
+    - "代码 tag + 冻结依赖"
+    - "跨记谱法语料与规范化脚本"
+    - "MIDI/SVG/PDF SHA-256 清单与 capsule"
+    - "第二台机器的 replay 记录"
+
+limitations:
+  - "仓库自报的 994 项测试与 758 子测试尚未由外部独立复现。"
+  - "字节级确定性主要在仓库自测环境验证，跨 OS/字体/库版本的差异仍需系统测量。"
+  - "「无损」只对已提供规则并纳入测试的记谱系统成立，不是任意乐谱的普遍保证。"
+  - "未做与 MusicXML/MEI 转换器的系统互操作基准，也未做用户研究。"
+  - "专利法律状态仅来自 PatentGuru，未在 Espacenet/CNIPA 官方登记簿复核。"
+
+sources:
+  - id: "S1"
+    type: "standard"
+    title: "MusicXML 4.0"
+    authors:
+      - "W3C Music Notation Community Group"
+    year: 2021
+    venue: "W3C Community Group Final Report"
+    url: "https://www.w3.org/2021/06/musicxml40/"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "W3C 页面可访问；标准文本，按同行评议类标准处理。"
+  - id: "S2"
+    type: "standard"
+    title: "MEI Guidelines (5.1)"
+    authors:
+      - "Music Encoding Initiative"
+    year: 2026
+    venue: "Music Encoding Initiative"
+    url: "https://music-encoding.org/guidelines/"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "living standard；year 记为访问年 2026，版本 5.1 由页面确认。"
+  - id: "S3"
+    type: "standard"
+    title: "MIDI 1.0 Detailed Specification"
+    authors:
+      - "MIDI Manufacturers Association"
+    year: 2026
+    venue: "MIDI.org"
+    url: "https://midi.org/midi-1-0-detailed-specification"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "规范页面；year 记为访问年 2026，未把页面年份当作原始发布年。"
+  - id: "S4"
+    type: "standard"
+    title: "Introducing SMuFL"
+    authors:
+      - "SMuFL project"
+    year: 2026
+    venue: "SMuFL"
+    url: "https://www.smufl.org/"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "乐谱字体布局标准；year 记为访问年。"
+  - id: "S5"
+    type: "preprint"
+    title: "Music Transformer"
+    authors:
+      - "Cheng-Zhi Anna Huang"
+      - "Ashish Vaswani"
+      - "Jakob Uszkoreit"
+      - "Noam Shazeer"
+      - "Ian Simon"
+      - "Curtis Hawthorne"
+      - "Andrew M. Dai"
+      - "Matthew D. Hoffman"
+      - "Monica Dinculescu"
+      - "Douglas Eck"
+    year: 2018
+    venue: "arXiv"
+    doi: "10.48550/arXiv.1809.04281"
+    url: "https://arxiv.org/abs/1809.04281"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对标题/年份/作者。"
+  - id: "S6"
+    type: "preprint"
+    title: "Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset"
+    authors:
+      - "Curtis Hawthorne"
+      - "Andriy Stasyuk"
+      - "Adam Roberts"
+      - "Ian Simon"
+      - "Cheng-Zhi Anna Huang"
+      - "Sander Dieleman"
+      - "Erich Elsen"
+      - "Jesse Engel"
+      - "Douglas Eck"
+    year: 2018
+    venue: "arXiv"
+    doi: "10.48550/arXiv.1810.12247"
+    url: "https://arxiv.org/abs/1810.12247"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对。"
+  - id: "S7"
+    type: "preprint"
+    title: "PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing"
+    authors:
+      - "Phillip Long"
+      - "Zachary Novack"
+      - "Taylor Berg-Kirkpatrick"
+      - "Julian McAuley"
+    year: 2024
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2409.10831"
+    url: "https://arxiv.org/abs/2409.10831"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对标题/作者。"
+  - id: "S8"
+    type: "preprint"
+    title: "Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation"
+    authors:
+      - "Jan Retkowski"
+      - "Jakub Stępniak"
+      - "Mateusz Modrzejewski"
+    year: 2024
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2412.07948"
+    url: "https://arxiv.org/abs/2412.07948"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对。"
+  - id: "S9"
+    type: "preprint"
+    title: "Does Notation Matter? MusicXML Tokenisation for Symbolic Music Generation and Understanding"
+    authors:
+      - "Andrea Poltronieri"
+      - "Matteo Spanio"
+      - "Simone Chieppa"
+      - "Xavier Serra"
+      - "Martín Rocamora"
+    year: 2026
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2610.34247"
+    url: "https://arxiv.org/abs/2610.34247"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对；直接讨论记谱/tokenisation 对生成与理解的影响。"
+  - id: "S10"
+    type: "preprint"
+    title: "Prismriver: Formalization of Music Theory and Algorithmic Composition in Lean 4"
+    authors:
+      - "Leni Aniva"
+      - "Claire Wang"
+    year: 2026
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2606.19936"
+    url: "https://arxiv.org/abs/2606.19936"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对；规则形式化方向的近邻工作。"
+  - id: "S11"
+    type: "conference-paper"
+    title: "MusicBERT: Symbolic Music Understanding with Large-Scale Pre-Training"
+    authors:
+      - "Mingliang Zeng"
+      - "Xu Tan"
+      - "Rui Wang"
+      - "Zeqian Ju"
+      - "Tao Qin"
+      - "Tie-Yan Liu"
+    year: 2021
+    venue: "Findings of ACL-IJCNLP 2021"
+    doi: "10.18653/v1/2021.findings-acl.70"
+    url: "https://aclanthology.org/2021.findings-acl.70/"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "ACL Anthology 页面核对标题/作者/DOI。"
+  - id: "S12"
+    type: "preprint"
+    title: "Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)"
+    authors:
+      - "Joelle Pineau"
+      - "Philippe Vincent-Lamarré"
+      - "Koustuv Sinha"
+      - "Vincent Larivière"
+      - "Alina Beygelzimer"
+      - "Florence d'Alché-Buc"
+      - "Emily Fox"
+      - "Hugo Larochelle"
+    year: 2020
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2003.12206"
+    url: "https://arxiv.org/abs/2003.12206"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对；用于复现性判据。"
+  - id: "S13"
+    type: "web"
+    title: "Score Universal IR README"
+    authors:
+      - "yimeng2026"
+    year: 2026
+    venue: "GitHub"
+    url: "https://github.com/yimeng2026/score-universal-ir/blob/main/README.md"
+    peer_review: "unverified"
+    verified_at: "2026-12-15"
+    note: "仓库自述，自我发布；测试数字与确定性声明需独立复现。"

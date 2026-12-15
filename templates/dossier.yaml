@@ -1,0 +1,107 @@
+# Academic & patent pre-dossier template.
+# Copy to dossiers/<repo>/dossier.yaml, then replace every TODO.
+# Validate with: python3 tools/dossier_check.py dossiers/<repo>/dossier.yaml
+# This template intentionally fails until the TODOs are replaced with verified data.
+
+schema_version: "1.0"
+repo: "https://github.com/OWNER/REPO"
+repo_name: "REPO"
+generated_at: "YYYY-MM-DD"
+research_question: >-
+  TODO: state the falsifiable question this repository answers, and what it does not answer.
+
+# paper = worth writing up; patent_candidate = worth a patent-candidate review;
+# tool_archive = keep as tool/reference repository only.
+verdict: "tool_archive"
+verdict_rationale: >-
+  TODO: justify the verdict with evidence ids and patent ids, including why the other
+  two options were rejected.
+
+claims:
+  - id: "C1"
+    statement: >-
+      TODO: one claim, stated so that a negative result could refute it.
+    evidence:
+      - "S1"
+    boundary:
+      - "TODO: what this claim must NOT be read as."
+
+prior_art:
+  literature:
+    - "S1"
+  patents: []
+
+novelty:
+  summary: >-
+    TODO: what is new relative to the closest prior art, in one paragraph.
+  novelty_level: "none"  # high | moderate | low | none
+  closest_prior_art:
+    - "S1"
+  differentiators:
+    - "TODO: a concrete, checkable difference."
+
+evidence_plan:
+  preregistered_criteria:
+    - "TODO: hypothesis, metric, threshold, data version, seed, stopping rule."
+  controls:
+    - "TODO: positive/negative control or ablation."
+  null_models:
+    - "TODO: mean/median/random/constant baseline."
+  failure_conditions:
+    - "TODO: result that forces withdrawal or downgrade of a claim."
+
+patent_landscape:
+  search_queries:
+    - id: "Q1"
+      database: "Google Patents"   # Google Patents | Espacenet | CNIPA | ...
+      query: 'TODO: CPC/IPC + keywords + assignee + date window'
+      executed_at: "YYYY-MM-DD"
+      notes: "TODO: result count / language / classification."
+  patents:
+    - id: "P1"
+      publication_number: "US0000000A1"
+      title: "TODO"
+      assignee: "TODO"
+      publication_date: "YYYY-MM-DD"
+      status: "未确认（未在 Espacenet/CNIPA 复核）"
+      status_source: "Google Patents 检索页"
+      source_url: "https://patents.google.com/patent/US0000000A1/en"
+      query_ref: "Q1"
+      notes: "TODO"
+  summary: >-
+    TODO: density of the landscape, closest patents, and what is not found
+    (write "未检索到", never "不存在").
+
+license_fTO:
+  license: "TODO: SPDX id"
+  fto_risk: "unknown"  # low | medium | high | unknown
+  notes:
+    - "TODO: upstream licenses and copyleft/data restrictions."
+  disclaimer: >-
+    本文件不构成法律意见，也不判断可专利性；FTO 结论需专业机构复核。
+
+publication_path:
+  targets:
+    - "TODO: venue / workshop / journal, with rationale."
+  preprint: "TODO: arXiv or none"
+  artifacts:
+    - "TODO: code tag, data snapshot, reproduction command."
+
+limitations:
+  - "TODO: limitation one."
+  - "TODO: limitation two."
+  - "TODO: limitation three."
+
+sources:
+  - id: "S1"
+    type: "journal-article"  # journal-article | conference-paper | preprint | book | standard | dataset | web | corporate-disclosure
+    title: "TODO"
+    authors:
+      - "TODO"
+    year: 2024
+    venue: "TODO"
+    doi: "10.0000/example"
+    url: "https://doi.org/10.0000/example"
+    peer_review: "peer-reviewed"  # peer-reviewed | preprint | corporate-disclosure | unverified
+    verified_at: "YYYY-MM-DD"
+    note: "TODO"

@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate dossiers against JSON Schema
+        run: |
+          python - <<'PY'
+          import glob
+          import json
+
+          import jsonschema
+          import yaml
+
+          with open("schema/dossier.schema.json", encoding="utf-8") as handle:
+              schema = json.load(handle)
+          validator = jsonschema.Draft202012Validator(
+              schema, format_checker=jsonschema.FormatChecker()
+          )
+          files = sorted(glob.glob("dossiers/*/dossier.yaml"))
+          if not files:
+              raise SystemExit("no dossiers found")
+          for path in files:
+              with open(path, encoding="utf-8") as handle:
+                  data = yaml.safe_load(handle)
+              validator.validate(data)
+              print(f"schema ok: {path}")
+          PY
+      - name: Check dossiers
+        run: python tools/dossier_check.py dossiers/*/dossier.yaml --min-sources 10

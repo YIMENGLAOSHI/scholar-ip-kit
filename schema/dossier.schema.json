@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yimeng2026/scholar-ip-kit/schema/dossier.schema.json",
+  "title": "Academic and patent pre-dossier",
+  "description": "Machine-checkable dossier for one repository: research question, claims with evidence and boundaries, prior art, novelty, falsifiable evidence plan, patent landscape, license/FTO, publication path, limitations and verifiable sources. This schema does not express legal advice.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repo",
+    "repo_name",
+    "generated_at",
+    "research_question",
+    "verdict",
+    "verdict_rationale",
+    "claims",
+    "prior_art",
+    "novelty",
+    "evidence_plan",
+    "patent_landscape",
+    "license_fTO",
+    "publication_path",
+    "limitations",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "repo": {
+      "type": "string",
+      "description": "Canonical repository URL.",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "repo_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "research_question": {
+      "type": "string",
+      "minLength": 20
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["paper", "patent_candidate", "tool_archive"],
+      "description": "paper = worth writing up; patent_candidate = worth a patent-candidate review; tool_archive = keep as tool/reference repository only."
+    },
+    "verdict_rationale": {
+      "type": "string",
+      "minLength": 20
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "evidence", "boundary"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[0-9]+$" },
+          "statement": { "type": "string", "minLength": 20 },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^S[0-9]+$" }
+          },
+          "boundary": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 5 }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "prior_art": {
+      "type": "object",
+      "required": ["literature", "patents"],
+      "properties": {
+        "literature": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^S[0-9]+$" }
+        },
+        "patents": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^P[0-9]+$" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "novelty": {
+      "type": "object",
+      "required": ["summary", "novelty_level", "closest_prior_art", "differentiators"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 20 },
+        "novelty_level": {
+          "type": "string",
+          "enum": ["high", "moderate", "low", "none"]
+        },
+        "closest_prior_art": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^S[0-9]+$" }
+        },
+        "differentiators": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_plan": {
+      "type": "object",
+      "required": [
+        "preregistered_criteria",
+        "controls",
+        "null_models",
+        "failure_conditions"
+      ],
+      "properties": {
+        "preregistered_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10 }
+        },
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10 }
+        },
+        "null_models": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10 }
+        },
+        "failure_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 10 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "patent_landscape": {
+      "type": "object",
+      "required": ["search_queries", "patents", "summary"],
+      "properties": {
+        "search_queries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "database", "query", "executed_at"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^Q[0-9]+$" },
+              "database": { "type": "string", "minLength": 2 },
+              "query": { "type": "string", "minLength": 2 },
+              "executed_at": { "type": "string", "format": "date" },
+              "notes": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "patents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "publication_number",
+              "title",
+              "assignee",
+              "publication_date",
+              "status",
+              "status_source",
+              "source_url",
+              "query_ref"
+            ],
+            "properties": {
+              "id": { "type": "string", "pattern": "^P[0-9]+$" },
+              "publication_number": {
+                "type": "string",
+                "pattern": "^(US[0-9]{7,11}[A-Z][0-9]?|US[0-9]{4}/[0-9]{6,7}[A-Z][0-9]?|EP[0-9]{7}[A-Z][0-9]?|WO[0-9]{4}/[0-9]{6}|CN[0-9]{8,12}[A-Z][0-9]?|JP[0-9]{4}-?[0-9]{6}[A-Z]?|KR[0-9]{10}[A-Z][0-9]?)$"
+              },
+              "title": { "type": "string", "minLength": 3 },
+              "assignee": { "type": "string", "minLength": 2 },
+              "publication_date": { "type": "string", "minLength": 4 },
+              "status": { "type": "string", "minLength": 2 },
+              "status_source": { "type": "string", "minLength": 2 },
+              "source_url": { "type": "string", "pattern": "^https?://" },
+              "query_ref": { "type": "string", "pattern": "^Q[0-9]+$" },
+              "notes": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "summary": { "type": "string", "minLength": 10 }
+      },
+      "additionalProperties": false
+    },
+    "license_fTO": {
+      "type": "object",
+      "required": ["license", "fto_risk", "notes", "disclaimer"],
+      "properties": {
+        "license": { "type": "string", "minLength": 2 },
+        "fto_risk": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "unknown"]
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "disclaimer": { "type": "string", "minLength": 10 }
+      },
+      "additionalProperties": false
+    },
+    "publication_path": {
+      "type": "object",
+      "required": ["targets", "artifacts"],
+      "properties": {
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "preprint": { "type": "string" },
+        "artifacts": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "type": "string", "minLength": 10 }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "title", "authors", "year", "venue", "peer_review", "verified_at"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^S[0-9]+$" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "journal-article",
+              "conference-paper",
+              "preprint",
+              "book",
+              "standard",
+              "dataset",
+              "web",
+              "corporate-disclosure"
+            ]
+          },
+          "title": { "type": "string", "minLength": 3 },
+          "authors": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+          "venue": { "type": "string" },
+          "doi": {
+            "type": "string",
+            "pattern": "^10\\.[0-9]{4,9}/\\S+$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://\\S+$"
+          },
+          "peer_review": {
+            "type": "string",
+            "enum": ["peer-reviewed", "preprint", "corporate-disclosure", "unverified"]
+          },
+          "verified_at": { "type": "string", "format": "date" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          { "required": ["doi"] },
+          { "required": ["url"] }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

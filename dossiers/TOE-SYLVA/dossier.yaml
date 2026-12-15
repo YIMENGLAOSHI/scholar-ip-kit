@@ -1,0 +1,403 @@
+schema_version: "1.0"
+repo: "https://github.com/yimeng2026/TOE-SYLVA"
+repo_name: "TOE-SYLVA"
+generated_at: "2026-12-15"
+research_question: >-
+  TOE-SYLVA 的可构建 Lean 4 核心，是否构成可复用、可审计的「形式化方法 / 证明资产」；
+  以及这些资产是否支持任何「万物理论（TOE）」层面的物理主张？
+verdict: "tool_archive"
+verdict_rationale: >-
+  现有可构建核心是 CHSH 实内积界、replicator 增量守恒、反应网络秩/ deficiency 等教科书级结论的
+  小型机器证明，既没有新的物理预言，也没有标准模型恢复或独立实验验证；仓库自身亦明确否认已完成 TOE。
+  因此只适合作为证明资产/教学与回归工具仓，不构成论文主张，也不建议作为专利候选。
+
+claims:
+  - id: "C1"
+    statement: >-
+      在钉版 Lean 4 + mathlib 下，仓库可构建的核心模块对 CHSH 型实内积不等式（|S| ≤ 2√2）、
+      replicator 概率增量总和为零、以及反应网络秩与 deficiency 给出了机器检查的证明。
+    evidence:
+      - "S13"
+      - "S1"
+      - "S2"
+      - "S7"
+    boundary:
+      - "只证明编码后的数学命题；不证明这些命题就是量子力学或自然界的本体。"
+      - "不覆盖复 Hilbert 空间的 Tsirelson 界、信息因果性或完整反应网络理论。"
+      - "构建成功不等于物理语义正确；类型正确仍可能映射错误。"
+
+  - id: "C2"
+    statement: >-
+      仓库的公开定位明确把自身限定为「可审查的数学物理与形式化研究工程」，否认已完成万物理论，
+      并否认以文件数、定理数或综述数证明物理真实性。
+    evidence:
+      - "S13"
+      - "S8"
+      - "S5"
+      - "S6"
+    boundary:
+      - "这是仓库自述，不是独立审计结论；自述本身不能证明实现与声明一致。"
+      - "否认 TOE 主张不等于否认证明本身有效。"
+      - "不能据此推断仓库内所有文件都经过逐行审查。"
+
+  - id: "C3"
+    statement: >-
+      相对于 HepLean、物理指标记号形式化、Lean 4 中的 CHSH rigidity 形式化与 TrotterZoo，
+      本仓现有核心在深度、覆盖面和物理语义上都更小，新颖性不足以支撑形式化物理论文。
+    evidence:
+      - "S5"
+      - "S6"
+      - "S7"
+      - "S12"
+      - "S4"
+    boundary:
+      - "「新颖性低」是相对当前公开先验艺术而言，不构成对证明正确性的否定。"
+      - "未做系统文献计量，不能排除未检索到的同主题工作。"
+      - "若未来出现新的、可独立复用的定理，结论需要重做。"
+
+prior_art:
+  literature:
+    - "S1"
+    - "S2"
+    - "S3"
+    - "S4"
+    - "S5"
+    - "S6"
+    - "S7"
+    - "S8"
+    - "S9"
+    - "S10"
+    - "S11"
+    - "S12"
+  patents:
+    - "P1"
+    - "P2"
+    - "P3"
+    - "P4"
+    - "P5"
+
+novelty:
+  summary: >-
+    形式化物理已有 HepLean、指标记号、CHSH rigidity、Trotter 乘积公式库等公开工作；本仓的
+    CHSH/replicator/反应网络模块是更小规模的教科书结论复述，缺少新定理、新物理映射或新验证协议。
+  novelty_level: "low"
+  closest_prior_art:
+    - "S5"
+    - "S6"
+    - "S7"
+    - "S12"
+  differentiators:
+    - "把「证据分级、负结果登记、禁 sorry/禁新公理」写进仓库治理，而非只放证明脚本。"
+    - "核心模块刻意保持小规模，便于独立重放与审计。"
+    - "明确区分「编译通过」「机器证明」「物理语义」三层，不把前三者升格为物理结论。"
+
+evidence_plan:
+  preregistered_criteria:
+    - "在钉版 Lean 4 与 mathlib 下，目标模块零 sorry、零新增 axiom；#print axioms 只允许 propext、Classical.choice、Quot.sound。"
+    - "CHSH 模块必须证明 |S| ≤ 2√2 的实内积版本；不得偷偷换成复 Hilbert 空间或加入未声明假设。"
+    - "replicator 模块必须证明概率增量总和为零，并给出零质量反例。"
+    - "反应网络模块必须使用 Matrix.rank 等真实定义，不得用占位公理替代。"
+  controls:
+    - "阳性对照：把 CHSH 界改成 2√2 + ε，证明必须失败。"
+    - "阴性对照：删除一个必要假设（如单位向量或实内积），检查证明是否真的依赖它。"
+    - "构建对照：用相同工具链重建 mathlib 依赖，确认失败不是环境问题。"
+  null_models:
+    - "零模型 A：把定理陈述替换为 True，构建应通过，说明构建器本身不检查语义。"
+    - "零模型 B：只用数值随机采样验证 CHSH 界，展示「数值支持」不等于「机器证明」。"
+    - "零模型 C：统计核心模块的定理数与证明行数，作为「规模不等于深度」的对照。"
+  failure_conditions:
+    - "任一核心模块出现 sorry、新增 axiom 或未声明假设，即判定该模块不满足证明资产标准。"
+    - "CHSH 陈述被替换成复 Hilbert 空间或加入额外公理，却仍宣称同一结论。"
+    - "固定工具链下无法从干净 checkout 重建，或构建结果与记录的 job 数不一致。"
+    - "出现可独立检验的新物理预言并获实验支持——当前没有，若出现则必须重写结论。"
+
+patent_landscape:
+  search_queries:
+    - id: "Q1"
+      database: "PatentGuru（Google Patents 索引）"
+      query: '"formal verification" software'
+      executed_at: "2026-12-15"
+      notes: "217 条结果；筛选与「形式化验证编排/认证」直接相关的公开号。"
+    - id: "Q2"
+      database: "PatentGuru（Google Patents 索引）"
+      query: '"theorem proving"'
+      executed_at: "2026-12-15"
+      notes: "329 条结果；筛选自动定理证明、GenAI+定理求解器相关公开号。"
+  patents:
+    - id: "P1"
+      publication_number: "US12817592B1"
+      title: "System and method for deterministic orchestration of formally verified software"
+      assignee: "Caustal, LLC"
+      publication_date: "2026-12-01"
+      status: "授权（PatentGuru 标注 Patent；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US12817592B1"
+      query_ref: "Q1"
+      notes: "涉及从批准描述生成蓝图、审查管线、代码生成与审计留存。"
+    - id: "P2"
+      publication_number: "US12524327B2"
+      title: "Automated public certification of specifications and software"
+      assignee: "Formal Vindications SL"
+      publication_date: "2026-01-13"
+      status: "授权（PatentGuru 标注 Patent；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US12524327B2"
+      query_ref: "Q1"
+      notes: "对形式规格与对应软件做公开认证。"
+    - id: "P3"
+      publication_number: "US12801937B2"
+      title: "Name-invariant graph neural representations for automated theorem proving"
+      assignee: "International Business Machines Corporation"
+      publication_date: "2026-11-17"
+      status: "授权（PatentGuru 标注 Patent；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US12801937B2"
+      query_ref: "Q2"
+      notes: "神经引导的自动定理证明，名称不变图表示。"
+    - id: "P4"
+      publication_number: "US12705250B2"
+      title: "Verifiable logical reasoning using GenAI"
+      assignee: "Oracle International Corporation"
+      publication_date: "2026-08-11"
+      status: "授权（PatentGuru 标注 Patent；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US12705250B2"
+      query_ref: "Q2"
+      notes: "用生成式模型产出逻辑步骤，再交给定理求解器验证并回写。"
+    - id: "P5"
+      publication_number: "US20260030529A1"
+      title: "Automatic theorem solver"
+      assignee: "Cavenwell Industrial AI Corp."
+      publication_date: "2026-01-29"
+      status: "申请中（A1 公开；法律状态未确认）"
+      status_source: "PatentGuru 检索结果与著录页；未在 Espacenet/CNIPA 复核"
+      source_url: "https://www.patentguru.com/US20260030529A1"
+      query_ref: "Q2"
+      notes: "范畴/态射链与方程选择驱动的自动定理求解。"
+  summary: >-
+    该领域的专利集中在「形式化验证编排、公开认证、神经/GenAI 辅助定理证明」等软件方法，
+    没有检索到针对具体物理定理机器证明本身的专利。任何候选权利要求都将落在通用软件/抽象数学方法，
+    面临客体适格性与先验艺术双重风险；本仓不建议申请。
+
+license_fTO:
+  license: "CC-BY-4.0"
+  fto_risk: "medium"
+  notes:
+    - "仓库 LICENSE 为 CC-BY-4.0；该许可主要面向文本/数据，未包含明确的专利许可条款。"
+    - "Lean 4 与 mathlib 的许可需在使用/再分发时分别核对。"
+    - "专利 landscape 中存在授权软件专利；若未来商业化形式化验证服务，需做专业 FTO。"
+  disclaimer: >-
+    本文件不构成法律意见，不判断可专利性或侵权；许可与 FTO 结论需专业机构复核。
+
+publication_path:
+  targets:
+    - "不投稿。若未来出现独立可复用的新定理，可考虑 CPP/ITP 工具报告，但当前不满足。"
+  preprint: "无"
+  artifacts:
+    - "钉版 Lean 4/mathlib 构建脚本"
+    - "核心模块与 #print axioms 记录"
+    - "失败对照（2√2 + ε）的构建日志"
+
+limitations:
+  - "未做独立第三方审计；自述的构建 job 数与零 sorry 结论尚未由外部复现。"
+  - "仓库包含大量 generated/Proven 文件，本文只评估可构建核心，未逐行审查全部 Lean 文件。"
+  - "CHSH 模块是实内积空间版本，不是复 Hilbert 空间或量子信息意义上的完整 Tsirelson 证明。"
+  - "专利法律状态仅来自 PatentGuru 著录页，未在 Espacenet/CNIPA 官方登记簿复核。"
+  - "未做系统文献计量，不能排除未检索到的同主题形式化工作。"
+
+sources:
+  - id: "S1"
+    type: "conference-paper"
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - "Leonardo de Moura"
+      - "Sebastian Ullrich"
+    year: 2021
+    venue: "CADE 28"
+    doi: "10.1007/978-3-030-79876-5_37"
+    url: "https://doi.org/10.1007/978-3-030-79876-5_37"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "DOI 经 doi.org/Semantic Scholar 解析，标题/年份/venue 一致。"
+  - id: "S2"
+    type: "conference-paper"
+    title: "The Lean mathematical library"
+    authors:
+      - "The mathlib Community"
+    year: 2020
+    venue: "CPP 2020"
+    doi: "10.1145/3372885.3373824"
+    url: "https://doi.org/10.1145/3372885.3373824"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "DOI 经 doi.org 解析。"
+  - id: "S3"
+    type: "journal-article"
+    title: "A Formal Proof of the Kepler Conjecture"
+    authors:
+      - "Thomas Hales"
+      - "Mark Adams"
+      - "Gertrud Bauer"
+      - "Tat Dat Dang"
+      - "John Harrison"
+      - "Le Truong Cong Hoang"
+      - "Cezary Kaliszyk"
+      - "Victor Magron"
+      - "Sean McLaughlin"
+      - "Tat Thang Nguyen"
+      - "Quang Truong Nguyen"
+      - "Tobias Nipkow"
+      - "Steven Obua"
+      - "Joseph Pleso"
+      - "Jason Rute"
+      - "Alexey Solovyev"
+      - "Thi Hoai An Ta"
+      - "Nam Tran"
+      - "Thi Diep Trieu"
+      - "Josef Urban"
+      - "Ky Vu"
+      - "Roland Zumkeller"
+    year: 2017
+    venue: "Forum of Mathematics, Pi"
+    doi: "10.1017/fmp.2017.1"
+    url: "https://doi.org/10.1017/fmp.2017.1"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "DOI 经 doi.org 解析；作者表来自 Crossref 元数据。"
+  - id: "S4"
+    type: "conference-paper"
+    title: "LeanDojo: Theorem Proving with Retrieval-Augmented Language Models"
+    authors:
+      - "Kaiyu Yang"
+      - "Aidan M. Swope"
+      - "Alex Gu"
+      - "Rahul Chalamala"
+      - "Peiyang Song"
+      - "Shixing Yu"
+      - "Saad Godil"
+      - "Ryan Prenger"
+      - "Anima Anandkumar"
+    year: 2023
+    venue: "NeurIPS 36"
+    doi: "10.52202/075280-0944"
+    url: "https://doi.org/10.52202/075280-0944"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "DOI 经 Crossref 元数据解析；作者表经 arXiv:2306.15626 核对。"
+  - id: "S5"
+    type: "preprint"
+    title: "HepLean: Digitalising high energy physics"
+    authors:
+      - "Joseph Tooby-Smith"
+    year: 2024
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2405.08863"
+    url: "https://arxiv.org/abs/2405.08863"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对标题/年份/作者。"
+  - id: "S6"
+    type: "preprint"
+    title: "Formalization of physics index notation in Lean 4"
+    authors:
+      - "Joseph Tooby-Smith"
+    year: 2024
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2411.07667"
+    url: "https://arxiv.org/abs/2411.07667"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 与 DataCite DOI 均核对。"
+  - id: "S7"
+    type: "preprint"
+    title: "Formalizing CHSH Rigidity in Lean 4"
+    authors:
+      - "Tianrun Zhao"
+      - "Nengkun Yu"
+    year: 2026
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2604.03884"
+    url: "https://arxiv.org/abs/2604.03884"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对；与本仓 CHSH 模块直接相关。"
+  - id: "S8"
+    type: "preprint"
+    title: "The Future of AI-assisted Physics: Discovering, Verifying and Organizing Results via Formalization"
+    authors:
+      - "Sven Krippendorf"
+      - "Leopoldo Sarra"
+      - "Joseph Tooby-Smith"
+    year: 2026
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2610.14059"
+    url: "https://arxiv.org/abs/2610.14059"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对。"
+  - id: "S9"
+    type: "journal-article"
+    title: "Formalization of derived categories in Lean/mathlib"
+    authors:
+      - "Joël Riou"
+    year: 2025
+    venue: "Annals of Formalized Mathematics"
+    doi: "10.46298/afm.13609"
+    url: "https://doi.org/10.46298/afm.13609"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "Semantic Scholar DOI 元数据核对。"
+  - id: "S10"
+    type: "conference-paper"
+    title: "A formal proof of the independence of the continuum hypothesis"
+    authors:
+      - "Jesse Michael Han"
+      - "Floris van Doorn"
+    year: 2020
+    venue: "CPP 2020"
+    doi: "10.1145/3372885.3373826"
+    url: "https://doi.org/10.1145/3372885.3373826"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "Semantic Scholar DOI 元数据核对。"
+  - id: "S11"
+    type: "journal-article"
+    title: "Solving olympiad geometry without human demonstrations"
+    authors:
+      - "Trieu H. Trinh"
+      - "Yuhuai Wu"
+      - "Quoc V. Le"
+      - "He He"
+      - "Thang Luong"
+    year: 2024
+    venue: "Nature"
+    doi: "10.1038/s41586-023-06747-5"
+    url: "https://doi.org/10.1038/s41586-023-06747-5"
+    peer_review: "peer-reviewed"
+    verified_at: "2026-12-15"
+    note: "Semantic Scholar DOI 元数据核对；作为 AI 辅助证明的对照。"
+  - id: "S12"
+    type: "preprint"
+    title: "TrotterZoo: A Lean 4 Library for Product Formulas"
+    authors:
+      - "Bingyu Xia"
+      - "Jue Xu"
+      - "Yue Wang"
+    year: 2026
+    venue: "arXiv"
+    doi: "10.48550/arXiv.2611.27359"
+    url: "https://arxiv.org/abs/2611.27359"
+    peer_review: "preprint"
+    verified_at: "2026-12-15"
+    note: "arXiv API 核对；代表更深的物理数值方法形式化。"
+  - id: "S13"
+    type: "web"
+    title: "TOE-SYLVA README：可审查的数学物理与形式化研究工程"
+    authors:
+      - "yimeng2026"
+    year: 2026
+    venue: "GitHub"
+    url: "https://github.com/yimeng2026/TOE-SYLVA/blob/main/README.md"
+    peer_review: "unverified"
+    verified_at: "2026-12-15"
+    note: "仓库自述，自我发布；用于记录仓库定位与构建数字，需与源码独立核对。"
