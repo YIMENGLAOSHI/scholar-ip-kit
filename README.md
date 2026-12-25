@@ -1,5 +1,9 @@
 # scholar-ip-kit
 
+> [!NOTE]
+> **📌 仓库状态** · 🟢 活跃 · `Python` · 最近推送 2026-12-24 · 提交历史见 [commits](https://github.com/YIMENGLAOSHI/scholar-ip-kit/commits/main) · **横向基础设施**
+> 🏠 [账户主页](https://github.com/YIMENGLAOSHI) ｜ 🗂 [全目录 garden-index](https://github.com/YIMENGLAOSHI/garden-index) ｜ 📜 [运营登记 garden-registry](https://github.com/YIMENGLAOSHI/garden-registry)
+
 学术与专利前置包（academic & patent pre-dossier）工具与试点 dossier。
 
 目标：在写论文或报专利之前，先把「研究问题、主张与边界、先验艺术、新颖性、可证伪证据计划、专利 landscape、许可/FTO、发表路径、局限」固定成可复核的记录。**不编引用，不编专利号，不把「未检索到」写成「不存在」，不提供法律意见。**
